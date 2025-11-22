@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sistema de Planillas - Fundación UPANA Cobán</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+
+    body {
+      margin: 0;
+      background: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: #ffffff;
+      padding: 20px 25px 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    h1, h2, h3 { margin-top: 0; color: #111827; }
+
+    .hidden { display: none; }
+
+    /* LOGIN */
+    #login-section {
+      max-width: 400px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 26px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #2563eb;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.05s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .btn + .btn { margin-left: 8px; }
+
+    .error {
+      color: #b91c1c;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    /* LAYOUT PRINCIPAL */
+    #main-section header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .company-info h1 { font-size: 20px; margin: 0; }
+
+    .company-info p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1.2fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #f9fafb;
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title h2 { font-size: 18px; margin: 0; }
+
+    .card-title span {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .card-body { font-size: 14px; }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 14px;
+    }
+
+    @media (max-width: 600px) {
+      .row { grid-template-columns: 1fr; }
+    }
+
+    .table-container {
+      margin-top: 12px;
+      max-height: 260px;
+      overflow: auto;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: #e5e7eb;
+      z-index: 1;
+    }
+
+    th, td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    th {
+      font-weight: 600;
+      color: #374151;
+    }
+
+    tr:nth-child(even) td { background: #f9fafb; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .results-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .results-box p { margin: 2px 0; font-size: 14px; }
+
+    .results-box strong { color: #1f2937; }
+
+    .highlight-neto {
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+
+    .text-small {
+      font-size: 12px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- SECCIÓN LOGIN -->
+    <section id="login-section">
+      <div class="logo">Fundación UPANA Cobán - Planillas</div>
+      <div class="subtitle">Sistema web para control de empleados y cálculo de salarios.</div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="usuario">Usuario (nombre)</label>
+          <input type="text" id="usuario" placeholder="Ej: Wilmer" required />
+        </div>
+        <div class="form-group">
+          <label for="contrasena">Contraseña (4 números)</label>
+          <input
+            type="password"
+            id="contrasena"
+            placeholder="Ej: 1234"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top: 10px;">
+          Iniciar sesión
+        </button>
+        <div id="login-error" class="error"></div>
+      </form>
+    </section>
+
+    <!-- SECCIÓN PRINCIPAL -->
+    <section id="main-section" class="hidden">
+      <header>
+        <div class="company-info">
+          <h1>Sistema de Planillas</h1>
+          <p>Fundación UPANA Cobán &bull; Gestión de Empleados y Cálculo de Salarios</p>
+        </div>
+        <button id="btn-logout" class="btn btn-secondary">Cerrar sesión</button>
+      </header>
+
+      <div class="content-grid">
+        <!-- CARD GESTIÓN DE EMPLEADOS (ABC) -->
+        <div class="card">
+          <div class="card-title">
+            <h2>Gestión de empleados (ABC)</h2>
+            <span>Altas, bajas y cambios</span>
+          </div>
+          <div class="card-body">
+            <form id="empleado-form">
+              <div class="row">
+                <div class="form-group">
+                  <label for="codigo">Código empleado</label>
+                  <input type="text" id="codigo" placeholder="Ej: EMP-001" required />
+                </div>
+                <div class="form-group">
+                  <label for="nombre">Nombre completo</label>
+                  <input type="text" id="nombre" placeholder="Nombre y apellidos" required />
+                </div>
+                <div class="form-group">
+                  <label for="puesto">Puesto</label>
+                  <input type="text" id="puesto" placeholder="Ej: Auxiliar contable" />
+                </div>
+                <div class="form-group">
+                  <label for="salarioBase">Salario base (Q)</label>
+                  <input type="number" id="salarioBase" min="0" step="0.01" placeholder="Ej: 3500" required />
+                </div>
+                <div class="form-group">
+                  <label for="tipoContrato">Tipo de contrato</label>
+                  <select id="tipoContrato">
+                    <option value="Tiempo completo">Tiempo completo</option>
+                    <option value="Medio tiempo">Medio tiempo</option>
+                    <option value="Temporal">Temporal</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top: 10px;">
+                <button type="submit" class="btn btn-primary" id="btn-guardar-empleado">
+                  Guardar empleado
+                </button>
+                <button type="button" class="btn btn-secondary hidden" id="btn-cancelar-edicion">
+                  Cancelar edición
+                </button>
+              </div>
+            </form>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Puesto</th>
+                    <th>Salario base (Q)</th>
+                    <th>Tipo</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="empleados-tbody"></tbody>
+              </table>
+            </div>
+            <p class="text-small" style="margin-top: 6px;">
+              Nota: Los datos se almacenan en memoria del navegador (no hay base de datos real).
+            </p>
+          </div>
+        </div>
+
+        <!-- CARD CÁLCULO DE PLANILLA -->
+        <div class="card">
+          <div class="card-title">
+            <h2>Cálculo de planilla</h2>
+            <span>Simulador de salario líquido</span>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="empleadoSelect">Seleccionar empleado</label>
+              <select id="empleadoSelect">
+                <option value="">-- Seleccione un empleado --</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <div class="form-group">
+                <label for="salarioCalculo">Salario base (Q)</label>
+                <input type="number" id="salarioCalculo" min="0" step="0.01" placeholder="0.00" />
+              </div>
+              <div class="form-group">
+                <label for="horasExtra">Horas extra</label>
+                <input type="number" id="horasExtra" min="0" step="1" placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label for="pagoHoraExtra">Pago por hora extra (Q)</label>
+                <input type="number" id="pagoHoraExtra" min="0" step="0.01" placeholder="Ej: 20" />
+              </div>
+              <div class="form-group">
+                <label for="bono">Bono / incentivos (Q)</label>
+                <input type="number" id="bono" min="0" step="0.01" placeholder="Ej: 250" />
+              </div>
+              <div class="form-group">
+                <label for="otrosDescuentos">Otros descuentos (Q)</label>
+                <input type="number" id="otrosDescuentos" min="0" step="0.01" placeholder="Ej: 150" />
+              </div>
+            </div>
+
+            <p class="text-small" style="margin-top: 4px;">
+              * Se considera un descuento de IGSS del <strong>4.83%</strong> sobre el salario base.
+            </p>
+
+            <button id="btn-calcular" class="btn btn-primary" style="margin-top: 8px;">
+              Calcular salario líquido
+            </button>
+
+            <div id="resultados" class="results-box hidden">
+              <p><strong>Devengado:</strong> Q <span id="res-devengado">0.00</span></p>
+              <p> &bull; Salario base: Q <span id="res-salario-base">0.00</span></p>
+              <p> &bull; Pago horas extra: Q <span id="res-horas-extra">0.00</span></p>
+              <p> &bull; Bono / incentivos: Q <span id="res-bono">0.00</span></p>
+              <hr />
+              <p><strong>Descuentos:</strong> Q <span id="res-descuentos">0.00</span></p>
+              <p> &bull; IGSS (4.83%): Q <span id="res-igss">0.00</span></p>
+              <p> &bull; Otros descuentos: Q <span id="res-otros-descuentos">0.00</span></p>
+              <hr />
+              <p class="highlight-neto">
+                Salario líquido: Q <span id="res-liquido">0.00</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // LOGIN SIMPLE
+    const loginSection = document.getElementById("login-section");
+    const mainSection  = document.getElementById("main-section");
+    const loginForm    = document.getElementById("login-form");
+    const loginError   = document.getElementById("login-error");
+    const btnLogout    = document.getElementById("btn-logout");
+
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const usuario    = document.getElementById("usuario").value.trim();
+      const contrasena = document.getElementById("contrasena").value.trim();
+
+      // Usuario: cualquier nombre (solo que no esté vacío)
+      if (!usuario) {
+        loginError.textContent = "Ingrese un nombre de usuario.";
+        return;
+      }
+
+      // Contraseña: exactamente 4 dígitos numéricos
+      const regex4Digitos = /^\d{4}$/;
+      if (!regex4Digitos.test(contrasena)) {
+        loginError.textContent = "La contraseña debe ser exactamente 4 números (ejemplo: 1234).";
+        return;
+      }
+
+      // Si pasa las validaciones, entra al sistema
+      loginError.textContent = "";
+      loginSection.classList.add("hidden");
+      mainSection.classList.remove("hidden");
+    });
+
+    btnLogout.addEventListener("click", function () {
+      mainSection.classList.add("hidden");
+      loginSection.classList.remove("hidden");
+      loginForm.reset();
+    });
+
+    // GESTIÓN DE EMPLEADOS (ABC)
+    const empleados = [];
+    let indiceEdicion = null;
+
+    const empleadoForm       = document.getElementById("empleado-form");
+    const empleadosTbody     = document.getElementById("empleados-tbody");
+    const btnGuardarEmpleado = document.getElementById("btn-guardar-empleado");
+    const btnCancelarEdicion = document.getElementById("btn-cancelar-edicion");
+    const empleadoSelect     = document.getElementById("empleadoSelect");
+
+    function renderTablaEmpleados() {
+      empleadosTbody.innerHTML = "";
+      empleados.forEach((emp, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${emp.codigo}</td>
+          <td>${emp.nombre}</td>
+          <td>${emp.puesto || ""}</td>
+          <td>Q ${emp.salarioBase.toFixed(2)}</td>
+          <td><span class="badge">${emp.tipoContrato}</span></td>
+          <td>
+            <button class="btn btn-secondary btn-sm" data-accion="editar" data-index="${index}">Editar</button>
+            <button class="btn btn-danger btn-sm" data-accion="eliminar" data-index="${index}">Eliminar</button>
+          </td>
+        `;
+        empleadosTbody.appendChild(tr);
+      });
+      actualizarSelectEmpleados();
+    }
+
+    function actualizarSelectEmpleados() {
+      const valorSeleccionado = empleadoSelect.value;
+      empleadoSelect.innerHTML = `<option value="">-- Seleccione un empleado --</option>`;
+      empleados.forEach((emp, index) => {
+        const option = document.createElement("option");
+        option.value = index.toString();
+        option.textContent = `${emp.codigo} - ${emp.nombre}`;
+        empleadoSelect.appendChild(option);
+      });
+      if (valorSeleccionado && valorSeleccionado < empleados.length) {
+        empleadoSelect.value = valorSeleccionado;
+      }
+    }
+
+    empleadoForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const codigo  = document.getElementById("codigo").value.trim();
+      const nombre  = document.getElementById("nombre").value.trim();
+      const puesto  = document.getElementById("puesto").value.trim();
+      const salario = parseFloat(document.getElementById("salarioBase").value);
+      const tipo    = document.getElementById("tipoContrato").value;
+
+      if (!codigo || !nombre || isNaN(salario)) {
+        alert("Debe completar al menos código, nombre y salario base.");
+        return;
+      }
+
+      const empleado = { codigo, nombre, puesto, salarioBase: salario, tipoContrato: tipo };
+
+      if (indiceEdicion === null) {
+        empleados.push(empleado);
+      } else {
+        empleados[indiceEdicion] = empleado;
+        indiceEdicion = null;
+        btnGuardarEmpleado.textContent = "Guardar empleado";
+        btnCancelarEdicion.classList.add("hidden");
+      }
+
+      empleadoForm.reset();
+      renderTablaEmpleados();
+    });
+
+    btnCancelarEdicion.addEventListener("click", function () {
+      indiceEdicion = null;
+      empleadoForm.reset();
+      btnGuardarEmpleado.textContent = "Guardar empleado";
+      btnCancelarEdicion.classList.add("hidden");
+    });
+
+    empleadosTbody.addEventListener("click", function (e) {
+      const target = e.target;
+      if (target.dataset.accion === "editar") {
+        const index = parseInt(target.dataset.index, 10);
+        cargarEmpleadoEnFormulario(index);
+      } else if (target.dataset.accion === "eliminar") {
+        const index = parseInt(target.dataset.index, 10);
+        eliminarEmpleado(index);
+      }
+    });
+
+    function cargarEmpleadoEnFormulario(index) {
+      const emp = empleados[index];
+      document.getElementById("codigo").value = emp.codigo;
+      document.getElementById("nombre").value = emp.nombre;
+      document.getElementById("puesto").value = emp.puesto;
+      document.getElementById("salarioBase").value = emp.salarioBase;
+      document.getElementById("tipoContrato").value = emp.tipoContrato;
+
+      indiceEdicion = index;
+      btnGuardarEmpleado.textContent = "Actualizar empleado";
+      btnCancelarEdicion.classList.remove("hidden");
+    }
+
+    function eliminarEmpleado(index) {
+      const confirmar = confirm("¿Seguro que desea eliminar este empleado?");
+      if (confirmar) {
+        empleados.splice(index, 1);
+        renderTablaEmpleados();
+      }
+    }
+
+    // CÁLCULO DE PLANILLA
+    const salarioCalculo       = document.getElementById("salarioCalculo");
+    const horasExtraInput      = document.getElementById("horasExtra");
+    const pagoHoraExtraInput   = document.getElementById("pagoHoraExtra");
+    const bonoInput            = document.getElementById("bono");
+    const otrosDescuentosInput = document.getElementById("otrosDescuentos");
+    const btnCalcular          = document.getElementById("btn-calcular");
+    const resultadosBox        = document.getElementById("resultados");
+
+    const resDevengado         = document.getElementById("res-devengado");
+    const resSalarioBase       = document.getElementById("res-salario-base");
+    const resHorasExtra        = document.getElementById("res-horas-extra");
+    const resBono              = document.getElementById("res-bono");
+    const resDescuentos        = document.getElementById("res-descuentos");
+    const resIgss              = document.getElementById("res-igss");
+    const resOtrosDescuentos   = document.getElementById("res-otros-descuentos");
+    const resLiquido           = document.getElementById("res-liquido");
+
+    empleadoSelect.addEventListener("change", function () {
+      const index = empleadoSelect.value;
+      if (index !== "") {
+        const emp = empleados[parseInt(index, 10)];
+        salarioCalculo.value = emp.salarioBase.toFixed(2);
+      } else {
+        salarioCalculo.value = "";
+      }
+    });
+
+    btnCalcular.addEventListener("click", function () {
+      const salarioBase     = parseFloat(salarioCalculo.value) || 0;
+      const horasExtra      = parseFloat(horasExtraInput.value) || 0;
+      const pagoHoraExtra   = parseFloat(pagoHoraExtraInput.value) || 0;
+      const bono            = parseFloat(bonoInput.value) || 0;
+      const otrosDescuentos = parseFloat(otrosDescuentosInput.value) || 0;
+
+      const pagoHorasExtra = horasExtra * pagoHoraExtra;
+      const devengado      = salarioBase + pagoHorasExtra + bono;
+
+      const porcentajeIgss = 0.0483;
+      const igss           = salarioBase * porcentajeIgss;
+
+      const descuentos     = igss + otrosDescuentos;
+      const liquido        = devengado - descuentos;
+
+      resDevengado.textContent       = devengado.toFixed(2);
+      resSalarioBase.textContent     = salarioBase.toFixed(2);
+      resHorasExtra.textContent      = pagoHorasExtra.toFixed(2);
+      resBono.textContent            = bono.toFixed(2);
+      resDescuentos.textContent      = descuentos.toFixed(2);
+      resIgss.textContent            = igss.toFixed(2);
+      resOtrosDescuentos.textContent = otrosDescuentos.toFixed(2);
+      resLiquido.textContent         = liquido.toFixed(2);
+
+      resultadosBox.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
